@@ -1,0 +1,89 @@
+## Copiar como BepInEx/config/p1xel8ted.tormentedsouls.ultrawide.cfg
+## Perfil A: 30 fps + EscalaPy en R7 200 / 1366x768.
+
+[General]
+
+## Escala de la interfaz. Con render scale 0,75 la ventana mide 1024x576,
+## asi que la UI debe escalarse a 576 / 2160 = 0,2667 para caber en ella.
+## Si cambias Render scale, ajusta Scale en la misma proporcion.
+# Setting type: Single
+# Default value: 0.3556
+Scale = 0.2667
+
+[Optimización]
+
+## Limite de FPS del juego. -1 = sin limite.
+# Setting type: Int32
+# Acceptable value range: From -1 to 144
+Target FPS = 30
+
+## 0 desactivado, 1 cada refresco, 2 cada dos refrescos.
+# Setting type: Int32
+# Acceptable value list: 0, 1, 2
+VSync = 0
+
+## Resolucion interna relativa a la del menu. 0,75 x 1366x768 = 1024x576.
+# Setting type: Single
+# Acceptable value range: From 0.5 to 1
+Render scale = 0.75
+
+## Usar ventana cuando Render scale < 1 (necesario para EscalaPy).
+# Setting type: Boolean
+Scaled resolution uses windowed mode = true
+
+## Ajustar Render scale automaticamente para mantener los fps objetivo.
+# Setting type: Boolean
+Adaptive render scale = true
+
+## Fps objetivo del escalado adaptativo.
+# Setting type: Int32
+# Acceptable value range: From 20 to 60
+Adaptive target FPS = 30
+
+## Segundos entre ajustes del escalado adaptativo.
+# Setting type: Int32
+# Acceptable value range: From 1 to 10
+Adaptive sample seconds = 3
+
+# Setting type: Single
+# Acceptable value range: From 0.5 to 1
+Adaptive minimum scale = 0.5
+
+# Setting type: Single
+# Acceptable value range: From 0.5 to 1
+Adaptive maximum scale = 1
+
+## 0 desactivadas, 1 duras, 2 suaves.
+# Setting type: Int32
+# Acceptable value list: 0, 1, 2
+Shadows = 0
+
+# Setting type: Single
+# Acceptable value range: From 0 to 150
+Shadow distance = 0
+
+## MSAA 0/2/4/8.
+# Setting type: Int32
+# Acceptable value list: 0, 2, 4, 8
+Anti-aliasing = 0
+
+## 0 completa, 1 mitad, 2 cuarto, 3 octavo.
+# Setting type: Int32
+# Acceptable value range: From 0 to 3
+Texture quality = 1
+
+# Setting type: Int32
+# Acceptable value range: From 0 to 8
+Pixel lights = 2
+
+# Setting type: Single
+# Acceptable value range: From 0.1 to 4
+LOD bias = 0.7
+
+## 0 desactivado, 1 segun textura, 2 forzado.
+# Setting type: Int32
+# Acceptable value list: 0, 1, 2
+Anisotropic filtering = 0
+
+# Setting type: Boolean
+Soft particles = false

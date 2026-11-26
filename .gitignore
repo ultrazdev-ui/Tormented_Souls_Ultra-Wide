@@ -1,0 +1,26 @@
+# Ensamblados copiados del juego / BepInEx (se regeneran con compilar.ps1)
+libs/
+build/
+AAA_Releases/
+
+# Archivos de IDE y compilación
+.idea/
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# Binarios y paquetes
+*.dll
+*.exe
+*.zip
+*.pdb
+*.cache
+
+# Configuración local del juego (el example sí se versiona)
+*.cfg
+!*.cfg.example
+
+# Logs
+*.log
