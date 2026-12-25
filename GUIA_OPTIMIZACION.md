@@ -19,6 +19,7 @@ Así la GPU vieja solo renderiza 1024×576 (el 56 % de los píxeles de 1366×768
 
 | Opción | Valor por defecto | Qué hace |
 |---|---|---|
+| Preset | `Personalizado` | Perfil rápido (`Calidad`, `Equilibrado`, `Rendimiento`, `UltraBajo`). Vuelve a `Personalizado` al tocar un ajuste manual. |
 | Target FPS | `30` | `Application.targetFrameRate`. `-1` = sin límite. Con VSync activo Unity lo ignora. |
 | VSync | `0` | `0` desactivado, `1` cada refresco, `2` cada dos refrescos (30 fps parejos en panel de 60 Hz). |
 | Render scale | `0,75` | Resolución interna respecto a la elegida en el menú. 1366×768 × 0,75 = 1024×576. |
@@ -36,6 +37,20 @@ Así la GPU vieja solo renderiza 1024×576 (el 56 % de los píxeles de 1366×768
 | LOD bias | `0,7` | Modelos simples antes. 1,0 = valor original. |
 | Anisotropic filtering | `0` | 0 desactivado, 1 según textura, 2 forzado. |
 | Soft particles | `false` | Desactívalo para ahorrar en transparencias y partículas. |
+| Shadow resolution / cascades | `0` / `0` | Ajustes avanzados de sombras (si `Shadows ≠ 0`). |
+| Maximum LOD level / Shader max LOD | `0` / `600` | Ajustes avanzados de geometría y complejidad de shaders. |
+| Particle raycast budget | `64` | Presupuesto de colisiones de partículas (4–4096). |
+| Realtime reflection probes | `false` | Desactiva reflejos en tiempo real en salas con espejos/brillos. |
+| Log adaptive changes | `false` | Registra cada cambio del escalado adaptativo en `BepInEx/LogOutput.log`. |
+
+## Post-Processing (sección `[Post-Processing]`)
+
+Toggles en caliente para los efectos de Unity Post-Processing Stack v2: `Ambient Occlusion`, `Depth of Field`, `Motion Blur`, `Bloom` y `Chromatic Aberration`. El plugin guarda el estado original diseñado por el juego en cada sala, así que volver a activar un efecto restaura su comportamiento original.
+
+## Mini HUD y teclas rápidas (sección `[Diagnostico]`)
+
+- **`F3`** (configurable en `HUD toggle key`): muestra u oculta un mini HUD con FPS, frame time (`ms`), resolución interna, `RenderScale`, `Scale` efectiva de UI, preset activo y resumen de post-processing.
+- **`F8`** (configurable en `Reapply settings key`): reaplica al instante calidad, post-procesado y escala de UI.
 
 Los cambios se aplican en caliente. Además, el plugin vuelve a aplicar los ajustes cada 2 segundos y al cargar cada escena, porque el juego puede restaurar sus propios `QualitySettings`.
 
@@ -101,7 +116,7 @@ Es una media, no un limitador duro: sirve para que el juego no se quede por deba
 ## Verificación
 
 - El HUD de EscalaPy (`Ctrl+Alt+H`) debe mostrar **fuente ≈ 30**, **procesados ≈ 30** y **salida ≈ 60**. Si "fuente" baja de 28, baja Render scale o activa el adaptativo.
-- El registro del plugin indica la versión cargada (`0.2.2`). Los ajustes se guardan en `BepInEx/config/p1xel8ted.tormentedsouls.ultrawide.cfg`. También hay un archivo de ejemplo `p1xel8ted.tormentedsouls.ultrawide.cfg.example` en la raíz de esta carpeta: cópialo con ese nombre exacto en `BepInEx/config/` para arrancar directamente con el perfil A.
+- El registro del plugin indica la versión cargada (`0.3.0`). Los ajustes se guardan en `BepInEx/config/p1xel8ted.tormentedsouls.ultrawide.cfg`. También hay un archivo de ejemplo `p1xel8ted.tormentedsouls.ultrawide.cfg.example` en la raíz de esta carpeta: cópialo con ese nombre exacto en `BepInEx/config/` para arrancar directamente con el perfil A.
 
 ## Compilación
 

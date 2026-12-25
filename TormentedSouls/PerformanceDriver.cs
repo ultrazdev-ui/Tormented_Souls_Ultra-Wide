@@ -17,6 +17,7 @@ internal sealed class PerformanceDriver : MonoBehaviour
     private void Update()
     {
         PerformanceSettings.Tick();
+        DiagnosticHud.Update();
 
         // Red de seguridad: algunos canvas se reactivan sin disparar sceneLoaded.
         // CanvasScaler.OnEnable y sceneLoaded ya cubren la mayoría de casos, así
@@ -25,5 +26,10 @@ internal sealed class PerformanceDriver : MonoBehaviour
         if (_uiTimer < 5f) return;
         _uiTimer = 0f;
         Plugin.ApplyUiScale();
+    }
+
+    private void OnGUI()
+    {
+        DiagnosticHud.Draw();
     }
 }
