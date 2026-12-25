@@ -47,7 +47,7 @@ public static class Patches
     public static bool GetText(ref MultilanguageUIManager __instance, ref string id,
         ref Il2CppSystem.Collections.Generic.Dictionary<SceneDataSO.LanguagesEnum, string> __result)
     {
-        if (!id.Equals(Uw)) return true;
+        if (!string.Equals(id, Uw, StringComparison.Ordinal)) return true;
         var dictionary = new Il2CppSystem.Collections.Generic.Dictionary<SceneDataSO.LanguagesEnum, string>();
         dictionary.Add(SceneDataSO.LanguagesEnum.EN, "Ultra Wide");
         dictionary.Add(SceneDataSO.LanguagesEnum.ES, "Ultra ancho");
@@ -74,16 +74,24 @@ public static class Patches
     }
 
 
+    private static bool IterateResolutionInternal(QualitySettingsManager instance, int delta, ref int result)
+    {
+        var settingsData = PersistentData.GetSettingsData();
+        if (settingsData == null) return true;
+
+        instance.debugResolution =
+            (int) Mathf.Repeat(settingsData.currentResolution + delta, 5f);
+        instance.SetupResolution();
+        settingsData.currentResolution = instance.debugResolution;
+        result = instance.debugResolution;
+        return false;
+    }
+
     [HarmonyPrefix]
     [HarmonyPatch(typeof(QualitySettingsManager), nameof(QualitySettingsManager.IterateResolution), new Type[] { })]
     public static bool QualitySettingsManager_IterateResolution(ref QualitySettingsManager __instance, ref int __result)
     {
-        __instance.debugResolution =
-            (int) Mathf.Repeat(PersistentData.GetSettingsData().currentResolution + 1, 5f);
-        __instance.SetupResolution();
-        PersistentData.GetSettingsData().currentResolution = __instance.debugResolution;
-        __result = __instance.debugResolution;
-        return false;
+        return IterateResolutionInternal(__instance, 1, ref __result);
     }
 
     [HarmonyPrefix]
@@ -91,19 +99,17 @@ public static class Patches
     public static bool QualitySettingsManager_IterateResolution_Int(ref QualitySettingsManager __instance, ref int pos,
         ref int __result)
     {
-        __instance.debugResolution =
-            (int) Mathf.Repeat(PersistentData.GetSettingsData().currentResolution + pos, 5f);
-        __instance.SetupResolution();
-        PersistentData.GetSettingsData().currentResolution = __instance.debugResolution;
-        __result = __instance.debugResolution;
-        return false;
+        return IterateResolutionInternal(__instance, pos, ref __result);
     }
 
     [HarmonyPrefix]
     [HarmonyPatch(typeof(QualitySettingsManager), nameof(QualitySettingsManager.SetupResolution))]
     public static bool QualitySettingsManager_SetupResolution(ref QualitySettingsManager __instance)
     {
-        var maxRefreshRate = Screen.resolutions.Max(a => a.refreshRate);
+        var resolutions = Screen.resolutions;
+        var maxRefreshRate = resolutions != null && resolutions.Length > 0
+            ? resolutions.Max(a => a.refreshRate)
+            : Screen.currentResolution.refreshRate;
         int width;
         int height;
         switch (__instance.debugResolution)

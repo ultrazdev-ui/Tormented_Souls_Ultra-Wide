@@ -19,14 +19,15 @@ public class Plugin : BasePlugin
 {
     private const string PluginGuid = "p1xel8ted.tormentedsouls.ultrawide";
     private const string PluginName = "Tormented Souls Ultra-Wide";
-    private const string PluginVersion = "0.2.1";
+    internal const string PluginVersion = "0.3.0";
     private const string LogosInit = "LogosInit";
     private const string MenuInit = "MenuInit";
     private const string Background = "Background";
     internal const int UiReferenceResolutionHeight = 2160;
     internal const int DeathReferenceResolutionHeight = 1080;
 
-    private static ConfigEntry<float> ConfigScale { get; set; }
+    internal static ManualLogSource PluginLog { get; private set; }
+    internal static ConfigEntry<float> ConfigScale { get; private set; }
     private static GameObject CinematicBlackBarsTop { get; set; }
     private static GameObject CinematicBlackBarsBottom { get; set; }
 
@@ -41,12 +42,15 @@ public class Plugin : BasePlugin
 
     public override void Load()
     {
+        PluginLog = base.Log;
         ConfigScale = Config.Bind("General", "Scale", GetDefaultScale(),
             new ConfigDescription("Scale of the UI. Adjust as necessary to fit. The default value should OK.",
                 new AcceptableValueRange<float>(0.1f, 2f), new ConfigurationManagerAttributes {Order = 1}));
         ConfigScale.SettingChanged += (_, _) => ApplyUiScale();
 
         PerformanceSettings.Bind(Config);
+        PostProcessingSettings.Bind(Config);
+        DiagnosticHud.Bind(Config);
         AddComponent<PerformanceDriver>();
         SceneManager.sceneLoaded += (UnityEngine.Events.UnityAction<Scene, LoadSceneMode>) OnSceneLoaded;
         Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), PluginGuid);
@@ -82,9 +86,10 @@ public class Plugin : BasePlugin
         if (scaler.name.IndexOf("sinai", System.StringComparison.OrdinalIgnoreCase) >= 0) return;
 
         // La pantalla de muerte usa una referencia de 1080 en vez de 2160.
+        var baseScale = ConfigScale.Value * PerformanceSettings.GetUiScaleMultiplier();
         var factor = Mathf.Approximately(referenceHeight, DeathReferenceResolutionHeight)
-            ? ConfigScale.Value * (UiReferenceResolutionHeight / (float) DeathReferenceResolutionHeight)
-            : ConfigScale.Value;
+            ? baseScale * (UiReferenceResolutionHeight / (float) DeathReferenceResolutionHeight)
+            : baseScale;
 
         if (scaler.uiScaleMode != CanvasScaler.ScaleMode.ConstantPixelSize)
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
@@ -98,6 +103,7 @@ public class Plugin : BasePlugin
     {
         // El juego puede restaurar sus propios QualitySettings al cargar una escena.
         PerformanceSettings.ApplyQuality();
+        PostProcessingSettings.Apply();
 
         // Mantener la escala de UI elegida por el usuario, nunca recalcularla aquí.
         ApplyUiScale();
@@ -108,14 +114,16 @@ public class Plugin : BasePlugin
             vp.aspectRatio = VideoAspectRatio.FitVertically;
         }
 
-        CinematicBlackBarsTop ??= GameObject.Find("[LoadingCurtainsManager]/Canvas/CinematicBlackBars/TopBar");
-        if (CinematicBlackBarsTop != null)
+        if (!CinematicBlackBarsTop)
+            CinematicBlackBarsTop = GameObject.Find("[LoadingCurtainsManager]/Canvas/CinematicBlackBars/TopBar");
+        if (CinematicBlackBarsTop)
         {
             CinematicBlackBarsTop.gameObject.SetActive(false);
         }
 
-        CinematicBlackBarsBottom ??= GameObject.Find("[LoadingCurtainsManager]/Canvas/CinematicBlackBars/BottomBar");
-        if (CinematicBlackBarsBottom != null)
+        if (!CinematicBlackBarsBottom)
+            CinematicBlackBarsBottom = GameObject.Find("[LoadingCurtainsManager]/Canvas/CinematicBlackBars/BottomBar");
+        if (CinematicBlackBarsBottom)
         {
             CinematicBlackBarsBottom.gameObject.SetActive(false);
         }
