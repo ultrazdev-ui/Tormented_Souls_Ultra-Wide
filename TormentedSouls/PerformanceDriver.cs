@@ -19,9 +19,10 @@ internal sealed class PerformanceDriver : MonoBehaviour
         PerformanceSettings.Tick();
 
         // Red de seguridad: algunos canvas se reactivan sin disparar sceneLoaded.
-        // ApplyUiScaleToScaler solo escribe cuando el valor cambia, así que es barato.
+        // CanvasScaler.OnEnable y sceneLoaded ya cubren la mayoría de casos, así
+        // que espaciamos el escaneo completo para reducir coste en IL2CPP.
         _uiTimer += Time.unscaledDeltaTime;
-        if (_uiTimer < 2f) return;
+        if (_uiTimer < 5f) return;
         _uiTimer = 0f;
         Plugin.ApplyUiScale();
     }

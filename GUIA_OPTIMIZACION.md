@@ -1,4 +1,4 @@
-# Guía de optimización — OPTItormentedsouls
+# Guía de optimización — Tormented Souls Ultra-Wide (edición OPT)
 
 Esta copia del plugin de ultra ancho añade un grupo **Optimización** accesible desde ConfigurationManager (tecla `F1` con BepInEx). Está pensado para el equipo en el que se probó EscalaPy: **AMD Radeon R7 200 Series**, pantalla principal **1366×768 @ 60 Hz** e Intel HD 4600 como adaptador secundario.
 
@@ -23,6 +23,7 @@ Así la GPU vieja solo renderiza 1024×576 (el 56 % de los píxeles de 1366×768
 | VSync | `0` | `0` desactivado, `1` cada refresco, `2` cada dos refrescos (30 fps parejos en panel de 60 Hz). |
 | Render scale | `0,75` | Resolución interna respecto a la elegida en el menú. 1366×768 × 0,75 = 1024×576. |
 | Scaled resolution uses windowed mode | `true` | Con scale < 1 abre ventana, necesaria para capturar con EscalaPy. Si `false`, cambia la resolución del monitor en pantalla completa. |
+| Scale UI with render scale | `false` | Multiplica `Scale` por `Render scale` automáticamente; útil si activas el escalado adaptativo. |
 | Adaptive render scale | `false` | Sube/baja Render scale cada pocos segundos para mantener los fps objetivo. |
 | Adaptive target FPS | `30` | Objetivo del escalado adaptativo. |
 | Adaptive sample seconds | `3` | Ventana de medición antes de cada ajuste. |
@@ -44,7 +45,7 @@ La opción **Scale** (sección `[General]`) es la escala definitiva de la interf
 
 - La aplica al cargar escena **usando el valor configurado**, no recalculándolo.
 - Restauró el parche de `CanvasScaler.OnEnable` del plugin original, así que cada vez que el juego activa un canvas (nueva habitación, inventario, diálogos…) se reaplica tu escala antes de que se vea.
-- La reaplica cada 2 segundos como red de seguridad y también al cambiar `Scale` en ConfigurationManager.
+- La reaplica cada 5 segundos como red de seguridad (antes 2 s, para reducir escaneos en IL2CPP) y también al cambiar `Scale` en ConfigurationManager.
 - La lista de canvas se vuelve a buscar en cada aplicación: no se acumulan referencias de canvas destruidos.
 - Los canvas con `2160` de referencia usan `Scale`; los de `1080` (pantalla de muerte) usan `Scale × 2` para mantener el mismo tamaño aparente.
 
@@ -88,16 +89,23 @@ Baja **Render scale** a `0,625` (1366×768 → 854×480), **Pixel lights** a `1`
 
 ## Cómo funciona el escalado adaptativo
 
-Cada `Adaptive sample seconds` se calculan los fps con `Time.unscaledDeltaTime`, descartando saltos mayores de 0,25 s (cargas y cambios de escena). Si los fps bajan del 92 % del objetivo, Render scale baja 0,05; si suben por encima del 115 %, sube 0,05. Nunca se sale de `[Adaptive minimum scale, Adaptive maximum scale]`.
+Cada `Adaptive sample seconds` se calculan los fps con `Time.unscaledDeltaTime`, descartando saltos mayores de 0,25 s (cargas y cambios de escena). Si los fps bajan del 92 % del objetivo, `Render scale` baja 0,05. Para volver a subir 0,05:
+
+- **Sin límite de FPS** (o si `Adaptive target FPS < Target FPS`): cuando los fps superan el 110 % del objetivo.
+- **Con límite de FPS o `VSync = 2`**: cuando se encadenan 2 muestras consecutivas en el 97 % o más del objetivo (como el límite impide superar el 100 %, no exige margen extra).
+
+Nunca se sale de `[min(MinScale, MaxScale), max(MinScale, MaxScale)]`.
 
 Es una media, no un limitador duro: sirve para que el juego no se quede por debajo de 30 de forma sostenida. Si quieres 30 **exactos** y parejos, usa el perfil B (VSync = 2).
 
 ## Verificación
 
 - El HUD de EscalaPy (`Ctrl+Alt+H`) debe mostrar **fuente ≈ 30**, **procesados ≈ 30** y **salida ≈ 60**. Si "fuente" baja de 28, baja Render scale o activa el adaptativo.
-- El registro del plugin indica la versión cargada (`0.2.1`). Los ajustes se guardan en `BepInEx/config/p1xel8ted.tormentedsouls.ultrawide.cfg`. También hay un archivo de ejemplo `p1xel8ted.tormentedsouls.ultrawide.cfg.example` en la raíz de esta carpeta: cópialo con ese nombre exacto en `BepInEx/config/` para arrancar directamente con el perfil A.
+- El registro del plugin indica la versión cargada (`0.2.2`). Los ajustes se guardan en `BepInEx/config/p1xel8ted.tormentedsouls.ultrawide.cfg`. También hay un archivo de ejemplo `p1xel8ted.tormentedsouls.ultrawide.cfg.example` en la raíz de esta carpeta: cópialo con ese nombre exacto en `BepInEx/config/` para arrancar directamente con el perfil A.
 
 ## Compilación
+
+> Nota: este fork conserva el `PluginGuid` original (`p1xel8ted.tormentedsouls.ultrawide`) para reutilizar su `.cfg`. No dejes ambos DLL instalados en `BepInEx\plugins\` al mismo tiempo.
 
 El juego es **IL2CPP** (`GameAssembly.dll`, sin carpeta `Managed`) y usa **BepInEx 6**. El release original del mod (`01.TormentedSouls_v0.1.5_SteamEpic.Il2CPP.zip`) ya incluye ese BepInEx; está instalado en la carpeta del juego (`E:\SteamLibrary\steamapps\common\Tormented Souls\` o `C:\Program Files (x86)\Steam\steamapps\common\Tormented Souls\`; `compilar.ps1` detecta cuál existe). Para repetirlo desde cero:
 

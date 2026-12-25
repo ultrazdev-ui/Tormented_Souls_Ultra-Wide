@@ -31,6 +31,10 @@ Render scale = 0.75
 # Setting type: Boolean
 Scaled resolution uses windowed mode = true
 
+## Multiplicar Scale por Render scale automaticamente (util con escalado adaptativo).
+# Setting type: Boolean
+Scale UI with render scale = false
+
 ## Ajustar Render scale automaticamente para mantener los fps objetivo.
 # Setting type: Boolean
 Adaptive render scale = true

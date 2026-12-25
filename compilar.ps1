@@ -1,16 +1,23 @@
-# Compila el plugin OPTItormentedsouls.
+﻿# Compila el plugin Tormented Souls Ultra-Wide (edición OPT).
 # Requisito: BepInEx 6 IL2CPP (release del mod) instalado y ejecutado una vez,
 # para que existan los ensamblados de interop en BepInEx\interop.
+param(
+    [string]$GamePath = ''
+)
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-# La biblioteca de Steam puede estar en E: o en la ruta por defecto de C:.
+# Usa -GamePath si se indica; si no, busca en rutas habituales de Steam.
 $candidates = @(
     'E:\SteamLibrary\steamapps\common\Tormented Souls',
     'C:\Program Files (x86)\Steam\steamapps\common\Tormented Souls'
 )
-$game = $candidates | Where-Object { Test-Path -LiteralPath (Join-Path $_ 'BepInEx\interop') } | Select-Object -First 1
-if (-not $game) { $game = $candidates[0] }
+if ($GamePath) {
+    $game = $GamePath
+} else {
+    $game = $candidates | Where-Object { Test-Path -LiteralPath (Join-Path $_ 'BepInEx\interop') } | Select-Object -First 1
+    if (-not $game) { $game = $candidates[0] }
+}
 Write-Host "Juego detectado: $game"
 $interop = Join-Path $game 'BepInEx\interop'
 $libs = Join-Path $root 'libs'

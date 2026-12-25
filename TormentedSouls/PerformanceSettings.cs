@@ -19,6 +19,7 @@ internal static class PerformanceSettings
     internal static ConfigEntry<int> VSync;
     internal static ConfigEntry<float> RenderScale;
     internal static ConfigEntry<bool> ScaledWindowed;
+    internal static ConfigEntry<bool> ScaleUiWithRenderScale;
     internal static ConfigEntry<bool> AdaptiveScale;
     internal static ConfigEntry<int> AdaptiveTargetFps;
     internal static ConfigEntry<int> AdaptiveInterval;
@@ -38,6 +39,7 @@ internal static class PerformanceSettings
     private static int _refreshRate;
     private static float _sampleTime;
     private static int _sampleFrames;
+    private static int _stableSamples;
     private static float _qualityTimer;
     private static bool _settingScale;
 
@@ -66,6 +68,13 @@ internal static class PerformanceSettings
             new ConfigDescription(
                 "Si el render scale es menor que 1, usa ventana en lugar de pantalla completa. " +
                 "Necesario para capturar el juego con EscalaPy y escalarlo a pantalla completa.",
+                null,
+                new ConfigurationManagerAttributes { Order = 17 }));
+
+        ScaleUiWithRenderScale = config.Bind(Section, "Scale UI with render scale", false,
+            new ConfigDescription(
+                "Si está activo, multiplica Scale por Render scale automáticamente. " +
+                "Útil con escalado adaptativo para que la interfaz no se desajuste.",
                 null,
                 new ConfigurationManagerAttributes { Order = 17 }));
 
@@ -150,11 +159,13 @@ internal static class PerformanceSettings
         RenderScale.SettingChanged += (_, _) =>
         {
             if (!_settingScale && _baseWidth > 0) ApplyResolution(_baseWidth, _baseHeight, _refreshRate);
+            if (ScaleUiWithRenderScale != null && ScaleUiWithRenderScale.Value) Plugin.ApplyUiScale();
         };
         ScaledWindowed.SettingChanged += (_, _) =>
         {
             if (_baseWidth > 0) ApplyResolution(_baseWidth, _baseHeight, _refreshRate);
         };
+        ScaleUiWithRenderScale.SettingChanged += (_, _) => Plugin.ApplyUiScale();
 
         TargetFps.SettingChanged += (_, _) => ApplyQuality();
         VSync.SettingChanged += (_, _) => ApplyQuality();
@@ -168,6 +179,17 @@ internal static class PerformanceSettings
         SoftParticles.SettingChanged += (_, _) => ApplyQuality();
 
         ApplyQuality();
+    }
+
+    /// <summary>
+    /// Multiplicador adicional para la escala de la UI cuando se habilita
+    /// <see cref="ScaleUiWithRenderScale"/>.
+    /// </summary>
+    internal static float GetUiScaleMultiplier()
+    {
+        if (ScaleUiWithRenderScale != null && ScaleUiWithRenderScale.Value && RenderScale != null)
+            return RenderScale.Value;
+        return 1f;
     }
 
     /// <summary>
@@ -208,26 +230,64 @@ internal static class PerformanceSettings
         {
             _sampleTime = 0f;
             _sampleFrames = 0;
+            _stableSamples = 0;
             return;
         }
 
         // Descarta cargas y cambios de escena: no son representativos del ritmo.
         if (delta <= 0f || delta > 0.25f) return;
 
+        var interval = Mathf.Max(1, AdaptiveInterval.Value);
         _sampleTime += delta;
         _sampleFrames++;
-        if (_sampleTime < AdaptiveInterval.Value) return;
+        if (_sampleTime < interval) return;
 
         var fps = _sampleFrames / _sampleTime;
         _sampleTime = 0f;
         _sampleFrames = 0;
 
         var scale = RenderScale.Value;
+        var minScale = Mathf.Min(MinScale.Value, MaxScale.Value);
+        var maxScale = Mathf.Max(MinScale.Value, MaxScale.Value);
         var target = AdaptiveTargetFps.Value;
-        if (fps < target * 0.92f && scale > MinScale.Value + 0.001f)
+
+        if (fps < target * 0.92f && scale > minScale + 0.001f)
+        {
+            _stableSamples = 0;
             SetScale(scale - 0.05f);
-        else if (fps > target * 1.15f && scale < MaxScale.Value - 0.001f)
+            return;
+        }
+
+        if (scale >= maxScale - 0.001f)
+        {
+            _stableSamples = 0;
+            return;
+        }
+
+        // Con límite de FPS o VSync=2, los FPS nunca superan target * 1.15f.
+        // En ese caso, tras dos muestras estables cerca del tope intentamos subir la escala.
+        var isCappedAtOrBelowTarget = (TargetFps.Value > 0 && TargetFps.Value <= target) || VSync.Value == 2;
+        if (isCappedAtOrBelowTarget)
+        {
+            if (fps >= target * 0.97f)
+            {
+                _stableSamples++;
+                if (_stableSamples >= 2)
+                {
+                    _stableSamples = 0;
+                    SetScale(scale + 0.05f);
+                }
+            }
+            else
+            {
+                _stableSamples = 0;
+            }
+        }
+        else if (fps > target * 1.10f)
+        {
+            _stableSamples = 0;
             SetScale(scale + 0.05f);
+        }
     }
 
     internal static void ApplyQuality()
@@ -258,7 +318,9 @@ internal static class PerformanceSettings
 
     private static void SetScale(float value)
     {
-        value = Mathf.Clamp(value, MinScale.Value, MaxScale.Value);
+        var minScale = Mathf.Min(MinScale.Value, MaxScale.Value);
+        var maxScale = Mathf.Max(MinScale.Value, MaxScale.Value);
+        value = Mathf.Clamp(value, minScale, maxScale);
         if (Mathf.Approximately(RenderScale.Value, value)) return;
 
         _settingScale = true;
@@ -272,5 +334,7 @@ internal static class PerformanceSettings
         }
 
         ApplyResolution(_baseWidth, _baseHeight, _refreshRate);
+        if (ScaleUiWithRenderScale != null && ScaleUiWithRenderScale.Value)
+            Plugin.ApplyUiScale();
     }
 }

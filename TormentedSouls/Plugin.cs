@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     private const string PluginGuid = "p1xel8ted.tormentedsouls.ultrawide";
     private const string PluginName = "Tormented Souls Ultra-Wide";
-    private const string PluginVersion = "0.2.1";
+    private const string PluginVersion = "0.2.2";
     private const string LogosInit = "LogosInit";
     private const string MenuInit = "MenuInit";
     private const string Background = "Background";
@@ -82,9 +82,10 @@ public class Plugin : BasePlugin
         if (scaler.name.IndexOf("sinai", System.StringComparison.OrdinalIgnoreCase) >= 0) return;
 
         // La pantalla de muerte usa una referencia de 1080 en vez de 2160.
+        var baseScale = ConfigScale.Value * PerformanceSettings.GetUiScaleMultiplier();
         var factor = Mathf.Approximately(referenceHeight, DeathReferenceResolutionHeight)
-            ? ConfigScale.Value * (UiReferenceResolutionHeight / (float) DeathReferenceResolutionHeight)
-            : ConfigScale.Value;
+            ? baseScale * (UiReferenceResolutionHeight / (float) DeathReferenceResolutionHeight)
+            : baseScale;
 
         if (scaler.uiScaleMode != CanvasScaler.ScaleMode.ConstantPixelSize)
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
@@ -108,14 +109,16 @@ public class Plugin : BasePlugin
             vp.aspectRatio = VideoAspectRatio.FitVertically;
         }
 
-        CinematicBlackBarsTop ??= GameObject.Find("[LoadingCurtainsManager]/Canvas/CinematicBlackBars/TopBar");
-        if (CinematicBlackBarsTop != null)
+        if (!CinematicBlackBarsTop)
+            CinematicBlackBarsTop = GameObject.Find("[LoadingCurtainsManager]/Canvas/CinematicBlackBars/TopBar");
+        if (CinematicBlackBarsTop)
         {
             CinematicBlackBarsTop.gameObject.SetActive(false);
         }
 
-        CinematicBlackBarsBottom ??= GameObject.Find("[LoadingCurtainsManager]/Canvas/CinematicBlackBars/BottomBar");
-        if (CinematicBlackBarsBottom != null)
+        if (!CinematicBlackBarsBottom)
+            CinematicBlackBarsBottom = GameObject.Find("[LoadingCurtainsManager]/Canvas/CinematicBlackBars/BottomBar");
+        if (CinematicBlackBarsBottom)
         {
             CinematicBlackBarsBottom.gameObject.SetActive(false);
         }
