@@ -2,7 +2,7 @@
 
 ![Game Logo](header.jpg)
 
-**Versión 0.3.0 — versión modificada.** Publicada el 25 de diciembre de 2026.
+**Versión 0.3.1 — versión modificada.** Publicada el 28 de diciembre de 2026.
 
 > Este repositorio es una **modificación** de [p1xel8ted/UltrawideFixes](https://github.com/p1xel8ted/UltrawideFixes) (release `TormentedSouls`, v0.1.5). No es el proyecto original. Conserva la licencia **GPL-3.0** del upstream y añade un grupo de opciones de optimización y una corrección de escala de UI.
 
@@ -17,7 +17,8 @@
 
 - **Opciones de optimización** (sección `Optimización`): selector de **Preset** (`Personalizado`, `Calidad`, `Equilibrado`, `Rendimiento`, `UltraBajo`), límite de FPS, VSync, render scale, escala automática de UI con `Render scale`, escalado adaptativo, sombras (calidad, distancia, resolución, cascadas), AA, texturas, luces por píxel, LOD (`lodBias`, `maximumLODLevel`, `Shader.globalMaximumLOD`), filtrado anisotrópico, partículas (`softParticles`, `particleRaycastBudget`) y reflejos en tiempo real.
 - **Post-Processing** (sección `Post-Processing`): toggles independientes para `Ambient Occlusion`, `Depth of Field`, `Motion Blur`, `Bloom` y `Chromatic Aberration` respetando el estado original de cada sala.
-- **Mini HUD de diagnóstico** (sección `Diagnostico`): `F3` muestra/oculta FPS, ms, resolución interna, `RenderScale`, `Scale` de UI, preset activo y efectos de post-procesado; `F8` reaplica calidad, post-procesado y UI al instante.
+- **Mini HUD de diagnóstico** (sección `Diagnostico`): `F3` muestra/oculta un panel oscuro con FPS (color dinámico), ms, resolución interna, `RenderScale`, `Scale` de UI, preset activo, efectos de post-procesado y mini gráfico de frame time; admite esquina configurable, modo compacto, tamaño y opacidad. `F8` reaplica calidad, post-procesado y UI al instante.
+- **Menú `F1` mejorado**: nombres legibles en español (`DispName`), porcentajes en escalas (`ShowRangeAsPercent`), etiquetas de texto en `VSync`/sombras/anisotrópico (manteniendo compatibilidad con los números en el `.cfg`) y orden estricto sin empates.
 - **Escalado adaptativo corregido**: ahora también puede volver a subir la resolución cuando el juego mantiene el límite de FPS (`Target FPS = 30` o `VSync = 2`), valida `MinScale <= MaxScale`, permite registrar cambios en el log y evita excepciones si `GetText`/`Screen.resolutions` llegan vacíos o nulos.
 - **Escala de UI estable**: se restaura el parche de `CanvasScaler.OnEnable` (perdido en la copia de trabajo), se usa siempre el valor configurado en `Scale` al cambiar de habitación y se reaplica cada 5 s como red de seguridad (antes 2 s, para reducir escaneos en IL2CPP). La referencia de 1080 usa `Scale × 2`.
 - **Compatibilidad BepInEx 6**: `BasePlugin` con `Load()`, delegate de `sceneLoaded`, `Dictionary` de IL2CPP y referencias limpias a los ensamblados interop reales del juego.

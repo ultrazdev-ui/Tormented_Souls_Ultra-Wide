@@ -49,7 +49,7 @@ Toggles en caliente para los efectos de Unity Post-Processing Stack v2: `Ambient
 
 ## Mini HUD y teclas rápidas (sección `[Diagnostico]`)
 
-- **`F3`** (configurable en `HUD toggle key`): muestra u oculta un mini HUD con FPS, frame time (`ms`), resolución interna, `RenderScale`, `Scale` efectiva de UI, preset activo y resumen de post-processing.
+- **`F3`** (configurable en `HUD toggle key`): muestra u oculta un mini HUD con fondo oscuro, color dinámico de FPS, frame time (`ms`), resolución interna, `RenderScale`, `Scale` efectiva de UI, preset activo, resumen de post-processing y mini gráfico de 60 frames. Permite elegir esquina (`HUD position`), modo compacto (`HUD compact mode`), tamaño de texto y opacidad.
 - **`F8`** (configurable en `Reapply settings key`): reaplica al instante calidad, post-procesado y escala de UI.
 
 Los cambios se aplican en caliente. Además, el plugin vuelve a aplicar los ajustes cada 2 segundos y al cargar cada escena, porque el juego puede restaurar sus propios `QualitySettings`.
@@ -116,7 +116,7 @@ Es una media, no un limitador duro: sirve para que el juego no se quede por deba
 ## Verificación
 
 - El HUD de EscalaPy (`Ctrl+Alt+H`) debe mostrar **fuente ≈ 30**, **procesados ≈ 30** y **salida ≈ 60**. Si "fuente" baja de 28, baja Render scale o activa el adaptativo.
-- El registro del plugin indica la versión cargada (`0.3.0`). Los ajustes se guardan en `BepInEx/config/p1xel8ted.tormentedsouls.ultrawide.cfg`. También hay un archivo de ejemplo `p1xel8ted.tormentedsouls.ultrawide.cfg.example` en la raíz de esta carpeta: cópialo con ese nombre exacto en `BepInEx/config/` para arrancar directamente con el perfil A.
+- El registro del plugin indica la versión cargada (`0.3.1`). Los ajustes se guardan en `BepInEx/config/p1xel8ted.tormentedsouls.ultrawide.cfg`. También hay un archivo de ejemplo `p1xel8ted.tormentedsouls.ultrawide.cfg.example` en la raíz de esta carpeta: cópialo con ese nombre exacto en `BepInEx/config/` para arrancar directamente con el perfil A.
 
 ## Compilación
 
