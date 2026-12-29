@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     private const string PluginGuid = "p1xel8ted.tormentedsouls.ultrawide";
     private const string PluginName = "Tormented Souls Ultra-Wide";
-    internal const string PluginVersion = "0.3.0";
+    internal const string PluginVersion = "0.3.1";
     private const string LogosInit = "LogosInit";
     private const string MenuInit = "MenuInit";
     private const string Background = "Background";
@@ -44,8 +44,9 @@ public class Plugin : BasePlugin
     {
         PluginLog = base.Log;
         ConfigScale = Config.Bind("General", "Scale", GetDefaultScale(),
-            new ConfigDescription("Scale of the UI. Adjust as necessary to fit. The default value should OK.",
-                new AcceptableValueRange<float>(0.1f, 2f), new ConfigurationManagerAttributes {Order = 1}));
+            new ConfigDescription("Escala de la interfaz del juego. Ajústala si cambias la resolución.",
+                new AcceptableValueRange<float>(0.1f, 2f),
+                new ConfigurationManagerAttributes { DispName = "Escala de UI", Order = 10 }));
         ConfigScale.SettingChanged += (_, _) => ApplyUiScale();
 
         PerformanceSettings.Bind(Config);

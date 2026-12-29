@@ -31,31 +31,31 @@ internal static class PostProcessingSettings
             new ConfigDescription(
                 "Oclusión ambiental (SSAO). Desactivarla suele ser una de las mayores ganancias en GPUs modestas.",
                 null,
-                new ConfigurationManagerAttributes { Order = 50 }));
+                new ConfigurationManagerAttributes { DispName = "Oclusión ambiental (AO)", Order = 50 }));
 
         DepthOfField = config.Bind(Section, "Depth of Field", true,
             new ConfigDescription(
                 "Profundidad de campo (desenfoque).",
                 null,
-                new ConfigurationManagerAttributes { Order = 49 }));
+                new ConfigurationManagerAttributes { DispName = "Profundidad de campo (DoF)", Order = 49 }));
 
         MotionBlur = config.Bind(Section, "Motion Blur", true,
             new ConfigDescription(
                 "Desenfoque de movimiento.",
                 null,
-                new ConfigurationManagerAttributes { Order = 48 }));
+                new ConfigurationManagerAttributes { DispName = "Desenfoque de movimiento", Order = 48 }));
 
         Bloom = config.Bind(Section, "Bloom", true,
             new ConfigDescription(
                 "Resplandor en luces brillantes. Desactivarlo ahorra varias pasadas de GPU.",
                 null,
-                new ConfigurationManagerAttributes { Order = 47 }));
+                new ConfigurationManagerAttributes { DispName = "Resplandor (Bloom)", Order = 47 }));
 
         ChromaticAberration = config.Bind(Section, "Chromatic Aberration", true,
             new ConfigDescription(
                 "Aberración cromática en los bordes.",
                 null,
-                new ConfigurationManagerAttributes { Order = 46 }));
+                new ConfigurationManagerAttributes { DispName = "Aberración cromática", Order = 46 }));
 
         AmbientOcclusion.SettingChanged += (_, _) => OnUserChanged();
         DepthOfField.SettingChanged += (_, _) => OnUserChanged();

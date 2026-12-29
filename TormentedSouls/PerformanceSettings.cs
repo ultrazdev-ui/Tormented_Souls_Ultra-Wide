@@ -67,160 +67,235 @@ internal static class PerformanceSettings
             new ConfigDescription(
                 "Perfil rápido de optimización. Al cambiar un ajuste manualmente vuelve a Personalizado.",
                 null,
-                new ConfigurationManagerAttributes { Order = 30 }));
+                new ConfigurationManagerAttributes { DispName = "Perfil rápido (Preset)", Order = 100 }));
 
         TargetFps = config.Bind(Section, "Target FPS", 30,
             new ConfigDescription(
                 "Límite de fotogramas del juego. -1 = sin límite. 30 deja una fuente limpia para EscalaPy.",
                 new AcceptableValueRange<int>(-1, 144),
-                new ConfigurationManagerAttributes { Order = 20 }));
+                new ConfigurationManagerAttributes { DispName = "FPS objetivo", Order = 99 }));
 
         VSync = config.Bind(Section, "VSync", 0,
             new ConfigDescription(
                 "0 = desactivado (recomendado con EscalaPy), 1 = cada refresco, 2 = cada dos refrescos (30 fps en panel de 60 Hz). " +
                 "Con VSync activo Unity ignora Target FPS.",
                 new AcceptableValueList<int>(0, 1, 2),
-                new ConfigurationManagerAttributes { Order = 19 }));
+                new ConfigurationManagerAttributes
+                {
+                    DispName = "VSync",
+                    Order = 98,
+                    ObjToStr = v => v switch
+                    {
+                        0 => "Desactivado",
+                        1 => "Cada refresco",
+                        2 => "Mitad (cada 2)",
+                        _ => v?.ToString() ?? "0"
+                    },
+                    StrToObj = s => s switch
+                    {
+                        "Desactivado" => 0,
+                        "Cada refresco" => 1,
+                        "Mitad (cada 2)" => 2,
+                        _ => int.TryParse(s, out var i) ? i : 0
+                    }
+                }));
 
         RenderScale = config.Bind(Section, "Render scale", 0.75f,
             new ConfigDescription(
-                "Resolución interna como fracción de la resolución elegida en el menú. 1,0 = nativo; 0,75 en 1366x768 da 1024x576.",
+                "Resolución interna como porcentaje de la resolución elegida en el menú. 100% = nativo; 75% en 1366x768 da 1024x576.",
                 new AcceptableValueRange<float>(0.5f, 1f),
-                new ConfigurationManagerAttributes { Order = 18 }));
+                new ConfigurationManagerAttributes { DispName = "Escala de render", Order = 97, ShowRangeAsPercent = true }));
 
         ScaledWindowed = config.Bind(Section, "Scaled resolution uses windowed mode", true,
             new ConfigDescription(
-                "Si el render scale es menor que 1, usa ventana en lugar de pantalla completa. " +
+                "Si el render scale es menor que 100%, usa ventana en lugar de pantalla completa. " +
                 "Necesario para capturar el juego con EscalaPy y escalarlo a pantalla completa.",
                 null,
-                new ConfigurationManagerAttributes { Order = 17 }));
+                new ConfigurationManagerAttributes { DispName = "Ventana si escala < 100%", Order = 96 }));
 
         ScaleUiWithRenderScale = config.Bind(Section, "Scale UI with render scale", false,
             new ConfigDescription(
                 "Si está activo, multiplica Scale por Render scale automáticamente. " +
                 "Útil con escalado adaptativo para que la interfaz no se desajuste.",
                 null,
-                new ConfigurationManagerAttributes { Order = 17 }));
+                new ConfigurationManagerAttributes { DispName = "Ajustar UI con Render scale", Order = 95 }));
 
         AdaptiveScale = config.Bind(Section, "Adaptive render scale", false,
             new ConfigDescription(
                 "Ajusta Render scale automáticamente para mantener los fps objetivo. Baja el scale cuando hay tirones y lo sube cuando sobra margen.",
                 null,
-                new ConfigurationManagerAttributes { Order = 16 }));
+                new ConfigurationManagerAttributes { DispName = "Escalado adaptativo", Order = 94 }));
 
         AdaptiveTargetFps = config.Bind(Section, "Adaptive target FPS", 30,
             new ConfigDescription(
                 "Fps que intenta mantener el escalado adaptativo (se recomienda 30 en esta GPU).",
                 new AcceptableValueRange<int>(20, 60),
-                new ConfigurationManagerAttributes { Order = 15 }));
+                new ConfigurationManagerAttributes { DispName = "FPS objetivo (adaptativo)", Order = 93 }));
 
         AdaptiveInterval = config.Bind(Section, "Adaptive sample seconds", 3,
             new ConfigDescription(
                 "Segundos medidos antes de cada ajuste. Intervalos cortos pueden oscilar; 3 s es estable.",
                 new AcceptableValueRange<int>(1, 10),
-                new ConfigurationManagerAttributes { Order = 14 }));
+                new ConfigurationManagerAttributes { DispName = "Intervalo de muestreo (s)", Order = 92, IsAdvanced = true }));
 
         MinScale = config.Bind(Section, "Adaptive minimum scale", 0.5f,
             new ConfigDescription(
-                "Suelo del escalado adaptativo. Por debajo de 0,5 la imagen se degrada demasiado.",
+                "Suelo del escalado adaptativo. Por debajo de 50% la imagen se degrada demasiado.",
                 new AcceptableValueRange<float>(0.5f, 1f),
-                new ConfigurationManagerAttributes { Order = 13 }));
+                new ConfigurationManagerAttributes { DispName = "Escala mínima", Order = 91, ShowRangeAsPercent = true }));
 
         MaxScale = config.Bind(Section, "Adaptive maximum scale", 1f,
             new ConfigDescription(
-                "Techo del escalado adaptativo. 1,0 = resolución nativa.",
+                "Techo del escalado adaptativo. 100% = resolución nativa.",
                 new AcceptableValueRange<float>(0.5f, 1f),
-                new ConfigurationManagerAttributes { Order = 12 }));
+                new ConfigurationManagerAttributes { DispName = "Escala máxima", Order = 90, ShowRangeAsPercent = true }));
 
         LogAdaptiveChanges = config.Bind(Section, "Log adaptive changes", false,
             new ConfigDescription(
                 "Registra en BepInEx/LogOutput.log cada vez que el escalado adaptativo sube o baja un paso.",
                 null,
-                new ConfigurationManagerAttributes { Order = 11, IsAdvanced = true }));
+                new ConfigurationManagerAttributes { DispName = "Log de cambios adaptativos", Order = 89, IsAdvanced = true }));
 
         Shadows = config.Bind(Section, "Shadows", 0,
             new ConfigDescription(
                 "0 = desactivadas, 1 = duras, 2 = suaves. Las sombras son el mayor coste de esta GPU.",
                 new AcceptableValueList<int>(0, 1, 2),
-                new ConfigurationManagerAttributes { Order = 11 }));
+                new ConfigurationManagerAttributes
+                {
+                    DispName = "Sombras",
+                    Order = 88,
+                    ObjToStr = v => v switch
+                    {
+                        0 => "Desactivadas",
+                        1 => "Duras",
+                        2 => "Suaves",
+                        _ => v?.ToString() ?? "0"
+                    },
+                    StrToObj = s => s switch
+                    {
+                        "Desactivadas" => 0,
+                        "Duras" => 1,
+                        "Suaves" => 2,
+                        _ => int.TryParse(s, out var i) ? i : 0
+                    }
+                }));
 
         ShadowDistance = config.Bind(Section, "Shadow distance", 0f,
             new ConfigDescription(
                 "Distancia máxima de sombras en metros. Solo tiene efecto si Shadows no es 0.",
                 new AcceptableValueRange<float>(0f, 150f),
-                new ConfigurationManagerAttributes { Order = 10 }));
+                new ConfigurationManagerAttributes { DispName = "Distancia de sombras (m)", Order = 87 }));
 
         ShadowResolution = config.Bind(Section, "Shadow resolution", 0,
             new ConfigDescription(
                 "0 = baja, 1 = media, 2 = alta, 3 = muy alta. Solo aplica si Shadows no es 0.",
                 new AcceptableValueList<int>(0, 1, 2, 3),
-                new ConfigurationManagerAttributes { Order = 10, IsAdvanced = true }));
+                new ConfigurationManagerAttributes
+                {
+                    DispName = "Resolución de sombras",
+                    Order = 86,
+                    IsAdvanced = true,
+                    ObjToStr = v => v switch
+                    {
+                        0 => "Baja",
+                        1 => "Media",
+                        2 => "Alta",
+                        3 => "Muy alta",
+                        _ => v?.ToString() ?? "0"
+                    },
+                    StrToObj = s => s switch
+                    {
+                        "Baja" => 0,
+                        "Media" => 1,
+                        "Alta" => 2,
+                        "Muy alta" => 3,
+                        _ => int.TryParse(s, out var i) ? i : 0
+                    }
+                }));
 
         ShadowCascades = config.Bind(Section, "Shadow cascades", 0,
             new ConfigDescription(
                 "Cascadas de sombra (0, 2 o 4). Menos cascadas = menos pasadas de sombra.",
                 new AcceptableValueList<int>(0, 2, 4),
-                new ConfigurationManagerAttributes { Order = 10, IsAdvanced = true }));
+                new ConfigurationManagerAttributes { DispName = "Cascadas de sombra", Order = 85, IsAdvanced = true }));
 
         AntiAliasing = config.Bind(Section, "Anti-aliasing", 0,
             new ConfigDescription(
                 "0 = desactivado, 2/4/8 = MSAA. Con render scale y EscalaPy, RCAS ya suaviza la imagen.",
                 new AcceptableValueList<int>(0, 2, 4, 8),
-                new ConfigurationManagerAttributes { Order = 9 }));
+                new ConfigurationManagerAttributes { DispName = "Anti-aliasing (MSAA)", Order = 84 }));
 
         TextureQuality = config.Bind(Section, "Texture quality", 1,
             new ConfigDescription(
                 "0 = completa, 1 = mitad, 2 = cuarto, 3 = octavo. Reduce memoria y muestreo de texturas.",
                 new AcceptableValueRange<int>(0, 3),
-                new ConfigurationManagerAttributes { Order = 8 }));
+                new ConfigurationManagerAttributes { DispName = "Calidad de texturas", Order = 83 }));
 
         PixelLights = config.Bind(Section, "Pixel lights", 2,
             new ConfigDescription(
                 "Luces por píxel permitidas. Menos luces = menos coste en la GPU integrada.",
                 new AcceptableValueRange<int>(0, 8),
-                new ConfigurationManagerAttributes { Order = 7 }));
+                new ConfigurationManagerAttributes { DispName = "Luces por píxel", Order = 82 }));
 
         LodBias = config.Bind(Section, "LOD bias", 0.7f,
             new ConfigDescription(
                 "Valores menores cambian a modelos simples antes. 1,0 = valor del juego.",
                 new AcceptableValueRange<float>(0.1f, 4f),
-                new ConfigurationManagerAttributes { Order = 6 }));
+                new ConfigurationManagerAttributes { DispName = "LOD bias", Order = 81 }));
 
         MaxLodLevel = config.Bind(Section, "Maximum LOD level", 0,
             new ConfigDescription(
                 "Fuerza a Unity a ignorar los niveles de detalle más altos (0 = normal, 1-3 = más simple).",
                 new AcceptableValueRange<int>(0, 3),
-                new ConfigurationManagerAttributes { Order = 6, IsAdvanced = true }));
+                new ConfigurationManagerAttributes { DispName = "Nivel máximo de LOD", Order = 80, IsAdvanced = true }));
 
         ShaderMaxLod = config.Bind(Section, "Shader global max LOD", 600,
             new ConfigDescription(
                 "Límite global de complejidad de shaders (100 = muy simple, 600 = completo).",
                 new AcceptableValueRange<int>(100, 600),
-                new ConfigurationManagerAttributes { Order = 6, IsAdvanced = true }));
+                new ConfigurationManagerAttributes { DispName = "Shader max LOD", Order = 79, IsAdvanced = true }));
 
         AnisoFiltering = config.Bind(Section, "Anisotropic filtering", 0,
             new ConfigDescription(
                 "0 = desactivado, 1 = según textura, 2 = forzado. Desactivado ahorra muestreo.",
                 new AcceptableValueList<int>(0, 1, 2),
-                new ConfigurationManagerAttributes { Order = 5 }));
+                new ConfigurationManagerAttributes
+                {
+                    DispName = "Filtrado anisotrópico",
+                    Order = 78,
+                    ObjToStr = v => v switch
+                    {
+                        0 => "Desactivado",
+                        1 => "Según textura",
+                        2 => "Forzado",
+                        _ => v?.ToString() ?? "0"
+                    },
+                    StrToObj = s => s switch
+                    {
+                        "Desactivado" => 0,
+                        "Según textura" => 1,
+                        "Forzado" => 2,
+                        _ => int.TryParse(s, out var i) ? i : 0
+                    }
+                }));
 
         SoftParticles = config.Bind(Section, "Soft particles", false,
             new ConfigDescription(
                 "Desactivar reduce el coste de partículas y transparencias.",
                 null,
-                new ConfigurationManagerAttributes { Order = 4 }));
+                new ConfigurationManagerAttributes { DispName = "Partículas suaves", Order = 77 }));
 
         ParticleRaycastBudget = config.Bind(Section, "Particle raycast budget", 64,
             new ConfigDescription(
                 "Presupuesto de colisiones de partículas (4-4096).",
                 new AcceptableValueRange<int>(4, 4096),
-                new ConfigurationManagerAttributes { Order = 4, IsAdvanced = true }));
+                new ConfigurationManagerAttributes { DispName = "Presupuesto partículas", Order = 76, IsAdvanced = true }));
 
         RealtimeReflectionProbes = config.Bind(Section, "Realtime reflection probes", false,
             new ConfigDescription(
                 "Activa/desactiva reflejos en tiempo real. Desactivarlo ahorra GPU en salas con espejos o brillos.",
                 null,
-                new ConfigurationManagerAttributes { Order = 3 }));
+                new ConfigurationManagerAttributes { DispName = "Reflejos en tiempo real", Order = 75 }));
 
         Preset.SettingChanged += (_, _) =>
         {
